@@ -1,0 +1,28 @@
+name: Build APK
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Unzip project
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -o -q "$z" -d unzipped; fi; done
+          F=$(find . -name settings.gradle.kts | sort -r | head -1)
+          test -n "$F" || { echo "Project not found"; exit 1; }
+          echo "DIR=$(dirname "$F")" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.3.1'
+      - run: gradle -p "$DIR" --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shahmat-apk
+          path: "**/app-debug.apk"
