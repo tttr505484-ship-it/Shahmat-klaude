@@ -1,0 +1,16 @@
+name: Download Assets
+on: workflow_dispatch
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          unzip -o -q ShahMat_Download_Kit.zip -d kit
+          python3 kit/ShahMat_Download_Kit/download_shahmat_assets.py
+          cat kit/ShahMat_Download_Kit/download_report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shahmat-assets
+          path: kit/ShahMat_Download_Kit/ShahMat_Assets
